@@ -40,6 +40,15 @@ function App() {
 
   const sortedTodos = useMemo(() => sortTodos(todos, now), [todos, now])
 
+  const stats = useMemo(() => {
+    const open = todos.filter((t) => !t.completed)
+    return {
+      open: open.length,
+      urgent: open.filter((t) => isUrgent(t.deadline, now)).length,
+      done: todos.length - open.length,
+    }
+  }, [todos, now])
+
   function handleAdd({ text, tags, project, deadline }) {
     setTodos((prev) => [
       ...prev,
@@ -69,7 +78,23 @@ function App() {
 
   return (
     <main className="app">
-      <h1>To-Do List</h1>
+      <header className="app__header">
+        <h1>To-Do List</h1>
+        <dl className="stats">
+          <div className="stats__item">
+            <dt>Open</dt>
+            <dd>{stats.open}</dd>
+          </div>
+          <div className="stats__item stats__item--urgent">
+            <dt>Due &lt;24h</dt>
+            <dd>{stats.urgent}</dd>
+          </div>
+          <div className="stats__item">
+            <dt>Done</dt>
+            <dd>{stats.done}</dd>
+          </div>
+        </dl>
+      </header>
       <TodoForm onAdd={handleAdd} projects={projects} />
       <TodoList todos={sortedTodos} onToggle={handleToggle} onDelete={handleDelete} />
     </main>
